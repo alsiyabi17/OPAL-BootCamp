@@ -1,0 +1,104 @@
+TEST RESULTS - DOCUMENT MANAGEMENT
+Date: 2026-12-27 16:06
+Database: document_management on SQL Server 2022
+Script: Tests.sql, run after Task.sql (on a copy of the database)
+
+Changed database context to 'document_management'.
+ 
+Test 1 (PDF scenario 5): add parent rows, then child rows
+Expected: accepted
+Actual: accepted
+ 
+Test 2 (PDF scenario 1): add a root folder with a NULL parent
+Expected: accepted
+Actual: accepted
+ 
+Test 3 (PDF scenario 1): add a child folder with a valid parent
+Expected: accepted
+Actual: accepted
+ 
+Test 4: add a second Reports folder in the same parent
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 40
+Violation of UNIQUE KEY constraint 'uq_folder_parent_folder_name'. Cannot insert duplicate key in object 'dbo.folder'. The duplicate key value is (1, Reports).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 5 (PDF scenario 6): add a document in a folder that does not exist
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 47
+The INSERT statement conflicted with the FOREIGN KEY constraint "fk_document_folder". The conflict occurred in database "document_management", table "dbo.folder", column 'folder_id'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 6: add a document, then versions 1 and 2
+Expected: current_version_no = 2
+Actual: current_version_no = 2
+ 
+Test 7 (PDF scenario 2): add version 2 again for the same document
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 69
+Violation of UNIQUE KEY constraint 'uq_document_version_document_number'. Cannot insert duplicate key in object 'dbo.document_version'. The duplicate key value is (2, 2).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 8: change a saved version
+Expected: rejected
+Msg 50000, Level 16, State 1, Server 055e6297e32c, Procedure tr_document_version_immutable, Line 9
+A document version cannot be changed or deleted. Add a new version.
+Actual: rejected
+ 
+Test 9: share the document with a user
+Expected: accepted
+Actual: accepted
+ 
+Test 10 (PDF scenario 3): share it with the same user again
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 90
+Violation of UNIQUE KEY constraint 'uq_document_share_document_user'. Cannot insert duplicate key in object 'dbo.document_share'. The duplicate key value is (2, 1).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 11: use a permission that is not in the list
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 97
+The UPDATE statement conflicted with the CHECK constraint "ck_document_share_permission_level". The conflict occurred in database "document_management", table "dbo.document_share", column 'permission_level'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 12: lock the document
+Expected: accepted
+Actual: accepted
+ 
+Test 13 (PDF scenario 4): lock the same document again
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 110
+Violation of UNIQUE KEY constraint 'uq_document_lock_document'. Cannot insert duplicate key in object 'dbo.document_lock'. The duplicate key value is (2).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 14 (PDF scenario 7): add a user with an email that is already used
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 117
+Violation of UNIQUE KEY constraint 'uq_users_email'. Cannot insert duplicate key in object 'dbo.users'. The duplicate key value is (sara@corp.com).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 15: add a document without a title
+Expected: rejected
+Msg 515, Level 16, State 2, Server 055e6297e32c, Line 124
+Cannot insert the value NULL into column 'title', table 'document_management.dbo.document'; column does not allow nulls. INSERT fails.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 16: delete a folder that has a document in it
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 131
+The DELETE statement conflicted with the REFERENCE constraint "fk_document_folder". The conflict occurred in database "document_management", table "dbo.document", column 'folder_id'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 17: delete a group that has one member
+Expected: 0 members left
+Before: 1 member
+Actual: 0 members left
