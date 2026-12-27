@@ -69,3 +69,23 @@ CREATE TABLE ASSET (
     purchased_at DATE,
     FOREIGN KEY (assigned_to) REFERENCES USERS(user_id)
 );
+
+-- 7. TICKET
+CREATE TABLE TICKET (
+    ticket_id INT PRIMARY KEY,
+    ticket_number VARCHAR(30) NOT NULL UNIQUE,
+    requester_id INT NOT NULL,
+    team_id INT NOT NULL,
+    asset_id INT NULL,
+    title VARCHAR(255) NOT NULL,
+    description VARCHAR(MAX),
+    category VARCHAR(50),
+    priority VARCHAR(30),
+    status VARCHAR(30),
+    created_at DATETIME2 DEFAULT GETDATE(),
+    updated_at DATETIME2,
+    closed_at DATETIME2,
+    FOREIGN KEY (requester_id) REFERENCES USERS(user_id),
+    FOREIGN KEY (team_id) REFERENCES TEAM(team_id),
+    FOREIGN KEY (asset_id) REFERENCES ASSET(asset_id)
+);
