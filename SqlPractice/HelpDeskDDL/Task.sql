@@ -1,3 +1,16 @@
+USE help_desk;
+
+DROP TABLE IF EXISTS ticket_comment;
+DROP TABLE IF EXISTS ticket_assignment;
+DROP TABLE IF EXISTS ticket_sla;
+DROP TABLE IF EXISTS ticket;
+DROP TABLE IF EXISTS asset;
+DROP TABLE IF EXISTS team_member;
+DROP TABLE IF EXISTS team;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS department;
+DROP TABLE IF EXISTS role;
+
 -- 1. ROLE
 CREATE TABLE role (
     role_id INT IDENTITY(1,1) PRIMARY KEY,
