@@ -43,3 +43,16 @@ CREATE TABLE TEAM (
 
     FOREIGN KEY (department_id) REFERENCES DEPARTMENT(department_id)
 );
+
+-- 5. TEAM_MEMBER
+CREATE TABLE TEAM_MEMBER (
+    team_member_id INT PRIMARY KEY,
+    team_id INT NOT NULL,
+    user_id INT NOT NULL,
+    team_role VARCHAR(50),
+    joined_at DATE DEFAULT GETDATE(),
+    is_active BIT DEFAULT 1,
+    FOREIGN KEY (team_id) REFERENCES TEAM(team_id),
+    FOREIGN KEY (user_id) REFERENCES USERS(user_id),
+    UNIQUE (team_id, user_id)
+);
