@@ -56,3 +56,16 @@ CREATE TABLE TEAM_MEMBER (
     FOREIGN KEY (user_id) REFERENCES USERS(user_id),
     UNIQUE (team_id, user_id)
 );
+
+-- 6. ASSET
+CREATE TABLE ASSET (
+    asset_id INT PRIMARY KEY,
+    asset_tag VARCHAR(50) NOT NULL UNIQUE,
+    asset_type VARCHAR(50),
+    serial_number VARCHAR(100),
+    model VARCHAR(100),
+    status VARCHAR(30),
+    assigned_to INT NULL,
+    purchased_at DATE,
+    FOREIGN KEY (assigned_to) REFERENCES USERS(user_id)
+);
