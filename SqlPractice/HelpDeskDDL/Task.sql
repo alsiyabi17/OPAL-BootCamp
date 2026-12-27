@@ -141,3 +141,29 @@ CREATE TABLE ticket_sla (
         ON DELETE NO ACTION,
     CONSTRAINT uq_ticket_sla_ticket UNIQUE (ticket_id)
 );
+
+-- 9. TICKET_ASSIGNMENT
+CREATE TABLE ticket_assignment (
+    assignment_id INT IDENTITY(1,1) PRIMARY KEY,
+    ticket_id INT NOT NULL,
+    technician_id INT NOT NULL,
+    assigned_by INT NOT NULL,
+    assigned_at DATETIME2 DEFAULT CURRENT_TIMESTAMP,
+    responsibility VARCHAR(50),
+    status VARCHAR(50),
+
+    CONSTRAINT fk_ticket_assignment_ticket
+        FOREIGN KEY (ticket_id)
+        REFERENCES ticket(ticket_id)
+        ON DELETE NO ACTION,
+    CONSTRAINT fk_ticket_assignment_technician
+        FOREIGN KEY (technician_id)
+        REFERENCES users(user_id)
+        ON DELETE NO ACTION,
+    CONSTRAINT fk_ticket_assignment_assigned_by
+        FOREIGN KEY (assigned_by)
+        REFERENCES users(user_id)
+        ON DELETE NO ACTION,
+    CONSTRAINT uq_ticket_assignment_ticket_technician
+        UNIQUE (ticket_id, technician_id)
+);
