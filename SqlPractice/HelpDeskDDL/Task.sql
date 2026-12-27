@@ -89,3 +89,15 @@ CREATE TABLE TICKET (
     FOREIGN KEY (team_id) REFERENCES TEAM(team_id),
     FOREIGN KEY (asset_id) REFERENCES ASSET(asset_id)
 );
+
+-- 8. TICKET_SLA
+CREATE TABLE TICKET_SLA (
+    sla_id INT PRIMARY KEY,
+    ticket_id INT NOT NULL UNIQUE,
+    target_response_min INT,
+    target_resolution_min INT,
+    first_response_at DATETIME2 NULL,
+    resolved_at DATETIME2 NULL,
+    breached BIT DEFAULT 0,
+    FOREIGN KEY (ticket_id) REFERENCES TICKET(ticket_id)
+);
