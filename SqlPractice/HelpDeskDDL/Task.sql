@@ -167,3 +167,22 @@ CREATE TABLE ticket_assignment (
     CONSTRAINT uq_ticket_assignment_ticket_technician
         UNIQUE (ticket_id, technician_id)
 );
+
+-- 10. TICKET_COMMENT
+CREATE TABLE ticket_comment (
+    comment_id INT IDENTITY(1,1) PRIMARY KEY,
+    ticket_id INT NOT NULL,
+    user_id INT NOT NULL,
+    content VARCHAR(MAX) NOT NULL,
+    is_internal BIT DEFAULT 0,
+    created_at DATETIME2 DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME2,
+    CONSTRAINT fk_ticket_comment_ticket
+        FOREIGN KEY (ticket_id)
+        REFERENCES ticket(ticket_id)
+        ON DELETE NO ACTION,
+    CONSTRAINT fk_ticket_comment_users
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE NO ACTION
+);
