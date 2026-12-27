@@ -15,3 +15,20 @@ CREATE TABLE DEPARTMENT (
     location VARCHAR(100),
     created_at DATETIME2 DEFAULT GETDATE()
 );
+
+-- 3. USERS
+CREATE TABLE USERS (
+    user_id INT PRIMARY KEY,
+    role_id INT NOT NULL,
+    department_id INT NOT NULL,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    phone VARCHAR(20),
+    is_active BIT DEFAULT 1,
+    created_at DATETIME2 DEFAULT GETDATE(),
+
+    FOREIGN KEY (role_id) REFERENCES ROLE(role_id),
+    FOREIGN KEY (department_id) REFERENCES DEPARTMENT(department_id)
+);
