@@ -1,0 +1,119 @@
+TEST RESULTS - SUPPORT TICKET
+Date: 2026-12-27 16:37
+Database: support_ticket on SQL Server 2022
+Script: Tests.sql, run after Task.sql (on a copy of the database)
+
+Changed database context to 'support_ticket'.
+ 
+Test 1 (PDF scenario 5): add parent rows, then child rows
+Expected: accepted
+Actual: accepted
+ 
+Test 2 (PDF scenario 1): add one profile for the customer
+Expected: accepted
+Actual: accepted
+ 
+Test 3 (PDF scenario 1): add a second profile for the same customer
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 34
+Violation of UNIQUE KEY constraint 'uq_customer_profile_user_id'. Cannot insert duplicate key in object 'dbo.customer_profile'. The duplicate key value is (1).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 4 (PDF scenario 2): add a root category with a NULL parent
+Expected: accepted
+Actual: accepted
+ 
+Test 5 (PDF scenario 2): add a child category with a valid parent
+Expected: accepted
+Actual: accepted
+ 
+Test 6: add a ticket
+Expected: accepted
+Actual: accepted
+ 
+Test 7 (PDF scenario 6): add a ticket with a category that does not exist
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 65
+The INSERT statement conflicted with the FOREIGN KEY constraint "fk_ticket_ticket_category". The conflict occurred in database "support_ticket", table "dbo.ticket_category", column 'category_id'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 8: assign an agent to the ticket
+Expected: accepted
+Actual: accepted
+ 
+Test 9: assign the same agent again
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 79
+Violation of UNIQUE KEY constraint 'uq_ticket_assignment_ticket_agent'. Cannot insert duplicate key in object 'dbo.ticket_assignment'. The duplicate key value is (1, 2).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 10: add a tag to the ticket
+Expected: accepted
+Actual: accepted
+ 
+Test 11 (PDF scenario 3): add the same tag to the same ticket again
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 95
+Violation of UNIQUE KEY constraint 'uq_ticket_tag_ticket_tag'. Cannot insert duplicate key in object 'dbo.ticket_tag'. The duplicate key value is (1, 1).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 12 (PDF scenario 4): add an internal message
+Expected: is_internal = 1
+Actual: is_internal = 1
+ 
+Test 13: add a message without the flag (public reply by default)
+Expected: is_internal = 0
+Actual: is_internal = 0
+ 
+Test 14 (PDF scenario 7): add a user with an email that is already used
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 120
+Violation of UNIQUE KEY constraint 'uq_users_email'. Cannot insert duplicate key in object 'dbo.users'. The duplicate key value is (sara@corp.com).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 15: use a status that is not in the list
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 127
+The UPDATE statement conflicted with the CHECK constraint "ck_ticket_status". The conflict occurred in database "support_ticket", table "dbo.ticket", column 'status'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 16: close a ticket without closed_at
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 133
+The UPDATE statement conflicted with the CHECK constraint "ck_ticket_closed_at". The conflict occurred in database "support_ticket", table "dbo.ticket".
+The statement has been terminated.
+Actual: rejected
+ 
+Test 17: close a ticket with closed_at
+Expected: accepted
+Actual: accepted
+ 
+Test 18: add a ticket without a subject
+Expected: rejected
+Msg 515, Level 16, State 2, Server 055e6297e32c, Line 145
+Cannot insert the value NULL into column 'subject', table 'support_ticket.dbo.ticket'; column does not allow nulls. INSERT fails.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 19: delete a category that has a ticket
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 152
+The DELETE statement conflicted with the REFERENCE constraint "fk_ticket_ticket_category". The conflict occurred in database "support_ticket", table "dbo.ticket", column 'category_id'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 20: delete a message that has one attachment
+Expected: 0 attachments left
+Before: 1 attachment
+Actual: 0 attachments left
+ 
+Test 21: delete a tag that is on one ticket
+Expected: 0 ticket_tag rows left
+Before: 1 ticket_tag row
+Actual: 0 ticket_tag rows left
