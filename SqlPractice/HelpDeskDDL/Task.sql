@@ -32,3 +32,14 @@ CREATE TABLE USERS (
     FOREIGN KEY (role_id) REFERENCES ROLE(role_id),
     FOREIGN KEY (department_id) REFERENCES DEPARTMENT(department_id)
 );
+
+-- 4. TEAM
+CREATE TABLE TEAM (
+    team_id INT PRIMARY KEY,
+    department_id INT NOT NULL,
+    team_name VARCHAR(100) NOT NULL UNIQUE,
+    description VARCHAR(255),
+    created_at DATETIME2 DEFAULT GETDATE(),
+
+    FOREIGN KEY (department_id) REFERENCES DEPARTMENT(department_id)
+);
