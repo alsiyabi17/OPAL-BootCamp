@@ -1,0 +1,78 @@
+TEST RESULTS - HELP DESK
+Date: 2026-12-27 11:29
+Database: help_desk on SQL Server 2022
+Script: Tests.sql, run after Task.sql
+
+Changed database context to 'help_desk'.
+ 
+Test 1 (PDF scenario 5): add parent rows, then child rows
+Expected: accepted
+Actual: accepted
+ 
+Test 2 (PDF scenario 1): add a ticket, then its one SLA row
+Expected: accepted
+Actual: accepted
+ 
+Test 3 (PDF scenario 2): add a second SLA row for the same ticket
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 39
+Violation of UNIQUE KEY constraint 'uq_ticket_sla_ticket'. Cannot insert duplicate key in object 'dbo.ticket_sla'. The duplicate key value is (1).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 4 (PDF scenario 3): add a ticket with an asset that does not exist
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 46
+The INSERT statement conflicted with the FOREIGN KEY constraint "fk_ticket_asset". The conflict occurred in database "help_desk", table "dbo.asset", column 'asset_id'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 5: assign a technician to a ticket
+Expected: accepted
+Actual: accepted
+ 
+Test 6 (PDF scenario 4): assign the same technician again
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 60
+Violation of UNIQUE KEY constraint 'uq_ticket_assignment_ticket_technician'. Cannot insert duplicate key in object 'dbo.ticket_assignment'. The duplicate key value is (1, 1).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 7 (PDF scenario 6): add a user with a role that does not exist
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 67
+The INSERT statement conflicted with the FOREIGN KEY constraint "fk_users_role". The conflict occurred in database "help_desk", table "dbo.role", column 'role_id'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 8 (PDF scenario 7): add a user with an email that is already used
+Expected: rejected
+Msg 2627, Level 14, State 1, Server 055e6297e32c, Line 74
+Violation of UNIQUE KEY constraint 'uq_users_email'. Cannot insert duplicate key in object 'dbo.users'. The duplicate key value is (sara@corp.com).
+The statement has been terminated.
+Actual: rejected
+ 
+Test 9: use a status that is not in the list
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 81
+The UPDATE statement conflicted with the CHECK constraint "ck_ticket_status". The conflict occurred in database "help_desk", table "dbo.ticket", column 'status'.
+The statement has been terminated.
+Actual: rejected
+ 
+Test 10: close a ticket without closed_at
+Expected: rejected
+Msg 547, Level 16, State 1, Server 055e6297e32c, Line 87
+The UPDATE statement conflicted with the CHECK constraint "ck_ticket_closed_at". The conflict occurred in database "help_desk", table "dbo.ticket".
+The statement has been terminated.
+Actual: rejected
+ 
+Test 11: close a ticket with closed_at
+Expected: accepted
+Actual: accepted
+ 
+Test 12: add a ticket without a title
+Expected: rejected
+Msg 515, Level 16, State 2, Server 055e6297e32c, Line 99
+Cannot insert the value NULL into column 'title', table 'help_desk.dbo.ticket'; column does not allow nulls. INSERT fails.
+The statement has been terminated.
+Actual: rejected
